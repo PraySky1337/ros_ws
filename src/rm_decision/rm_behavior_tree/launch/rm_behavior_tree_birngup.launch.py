@@ -20,13 +20,13 @@ def generate_launch_description():
     
     style_cmd = DeclareLaunchArgument(
             'style',
-            default_value="liu", # attack_robot  defense_robot  test1 test2 test3
+            default_value="test000", # attack_robot  defense_robot  test1 test2 test3
             description="选取哪一个进攻防御方式  map1  test0	test test2	rmul2025_01 test3 "
         )
 
     use_sim_time_cmd = DeclareLaunchArgument(
             'use_sim_time',
-            default_value="true",
+            default_value="false",
             description="是否启用ros模拟时间"
         )
     
@@ -84,7 +84,8 @@ def generate_launch_description():
         "/robot_status",
         '/tf',
         '/tf_static',
-        '/cmd_vel_chassis'
+        '/cmd_vel_chassis',
+        '/goal_pose',
     ]
 
     # 3. 构建 ros2 bag record 命令
@@ -113,7 +114,7 @@ def generate_launch_description():
     ld.add_action(log_level_cmd)
     #ld.add_action(bringup_group)
     ld.add_action(rm_behavior_tree_node)
-    ld.add_action(bag_recorder)
+    #ld.add_action(bag_recorder)
     
     
     return ld

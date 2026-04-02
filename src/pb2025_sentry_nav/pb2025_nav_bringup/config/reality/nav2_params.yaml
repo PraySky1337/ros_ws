@@ -3,7 +3,7 @@ livox_ros_driver2:
     xfer_format: 4                                      # 0-PointCloud2Msg(PointXYZRTL), 1-LivoxCustomMsg, 2-PclPxyziMsg, 3-LivoxImuMsg, 4-AllMsg
     multi_topic: 0                                      # 0-All LiDARs share the same topic, 1-One LiDAR one topic
     data_src: 0                                         # 0-lidar, others-Invalid data src
-    publish_freq: 20.0                                  # frequency of publish, 5.0, 10.0, 20.0, 50.0, etc.
+    publish_freq: 30.0                                  # frequency of publish, 5.0, 10.0, 20.0, 50.0, etc.
     output_data_type: 0
     frame_id: front_mid360
     user_config_path: $(find-pkg-share pb2025_nav_bringup)/config/reality/mid360_user_config.json
@@ -64,8 +64,8 @@ point_lio:
       plane_thr: 0.1                                    # 0.05, the threshold for plane criteria, the smaller, the flatter a plane
       match_s: 81.0
       ivox_grid_resolution: 0.5
-      gravity: [ -0.00369, -0.06664, 0.99777 ]                         # gravity to be aligned  -6.262263, 0.047082, -7.523069
-      gravity_init: [ -0.00369, -0.06664, 0.99777 ]                    # preknown gravity in the first IMU body frame, use when imu_en is False or start from a non-stationary state
+      gravity: [ 0.004541, -0.023357, 0.999329 ]                         # gravity to be aligned  -6.262263, 0.047082, -7.523069
+      gravity_init: [ 0.004541, -0.023357, 0.999329 ]                    # preknown gravity in the first IMU body frame, use when imu_en is False or start from a non-stationary state
       extrinsic_T: [ -0.011, -0.02329, 0.04412 ]
       extrinsic_R: [ 1.0, 0.0, 0.0,
                      0.0, 1.0, 0.0,
@@ -149,15 +149,15 @@ terrain_analysis:
     minBlockPointNum: 5               # 每个体素块最少点数要求
 
     # ---------- 车辆高度过滤 ----------
-    vehicleHeight: 1.5                 # 仅处理低于车辆高度的点（过滤天花板）
+    vehicleHeight: 1.0                 # 仅处理低于车辆高度的点（过滤天花板）
 
     # ---------- 体素更新机制 ----------
     voxelPointUpdateThre: 25          # 单体素更新所需最少点数
     voxelTimeUpdateThre: 1.0           # 单体素强制更新时间阈值（秒）
 
     # ---------- 相对高度范围 ----------
-    minRelZ: -1.5                      # 相对地面最小有效高度（过滤地板反射）
-    maxRelZ: 1.5                       # 相对地面最大有效高度（过滤天花板）
+    minRelZ: -1.0                      # 相对地面最小有效高度（过滤地板反射）
+    maxRelZ: 1.0                       # 相对地面最大有效高度（过滤天花板）
 
     disRatioZ: 0.4                     # 随距离增长的Z范围比例
                                        # 距离越远，允许的高度范围越大（考虑坡度）
@@ -173,18 +173,18 @@ terrain_analysis_ext:
     scanVoxelSize: 0.1                 # 远场点云下采样尺寸（更粗，降低计算量）
     decayTime: 1.0                     # 点云保留时间（远场刷新更慢）
     noDecayDis: 0.0                    # 不受时间衰减限制的距离
-    clearingDis: 10.0                  # 超过10米的点会被清除（控制地图大小）
+    clearingDis: 14.0                  # 超过10米的点会被清除（控制地图大小）
 
     useSorting: true                   # 使用分位数地面建模
     quantileZ: 0.2                     # 分位数参数
 
-    vehicleHeight: 1.5                 # 车辆高度过滤（远场略放宽）
+    vehicleHeight: 1.0                 # 车辆高度过滤（远场略放宽）
 
     voxelPointUpdateThre: 50          # 体素更新最小点数
     voxelTimeUpdateThre: 1.0           # 体素更新时间阈值（远场更慢）
 
-    lowerBoundZ: -1.5                  # 有效点云Z下界
-    upperBoundZ: 1.5                   # 有效点云Z上界
+    lowerBoundZ: -1.0                  # 有效点云Z下界
+    upperBoundZ: 1.0                  # 有效点云Z上界
 
     disRatioZ: 0.2                     # 随距离增长的Z比例（远场更保守）
 
@@ -198,7 +198,7 @@ terrain_analysis_ext:
     ceilingFilteringThre: 2.0          # 超过该高度的点直接过滤
 
     # ---------- 局部地图大小 ----------
-    localTerrainMapRadius: 5.0         # 局部地形地图半径（单位m）
+    localTerrainMapRadius: 6.0         # 局部地形地图半径（单位m）
 
 
 
@@ -220,7 +220,7 @@ small_gicp_relocalization:
     num_neighbors: 20
     global_leaf_size: 0.15
     registered_leaf_size: 0.05
-    max_dist_sq: 3.0
+    max_dist_sq: 0.5
     map_frame: "map"
     odom_frame: "odom"
     base_frame: "base_footprint"
@@ -290,7 +290,7 @@ slam_toolbox:
     throttle_scans: 1
     scan_queue_size: 10
     transform_publish_period: 0.0                # if 0 never publishes odometry
-    map_update_interval: 1.0
+    map_update_interval: 0.2
     resolution: 0.05
     min_laser_range: 0.3                         # for rastering images
     max_laser_range: 10.0                         # for rastering images
@@ -303,8 +303,8 @@ slam_toolbox:
     # General Parameters
     use_scan_matching: false
     use_scan_barycenter: true
-    minimum_travel_distance: 0.5
-    minimum_travel_heading: 0.3
+    minimum_travel_distance: 0.2
+    minimum_travel_heading: 0.1
     scan_buffer_size: 10
     scan_buffer_maximum_scan_distance: 10.0
     link_match_minimum_response_fine: 0.1
@@ -411,100 +411,44 @@ controller_server:
     controller_plugins: ["FollowPath"]
     progress_checker:
       plugin: "nav2_controller::SimpleProgressChecker"
-      required_movement_radius: 0.5
-      movement_time_allowance: 10.0
+      required_movement_radius: 0.3
+      movement_time_allowance: 2.0
     general_goal_checker:
       stateful: True
       plugin: "nav2_controller::SimpleGoalChecker"
-      xy_goal_tolerance: 0.15
+      xy_goal_tolerance: 0.20
       yaw_goal_tolerance: 6.28
-    FollowPath:    
-      plugin: "nav2_mppi_controller::MPPIController"
-      #param 
-      adjustThre: 14.0 # slopeDegree larger than this value will trigger the adjust heading behavior
-      minAngleDiff: 365.0 # if the angle difference is larger than this value, the robot will continue to adjust heading
-      adjustHeadingSpeed: 0.2 # angular speed to adjust heading
-      # 
-      time_steps: 40 # prediction horizon = time_steps x model_dt = 3s
-      model_dt: 0.05 # =1/controller_frequency
-      batch_size: 3000 # Count of randomly sampled candidate trajectories from current optimal control sequence in a given iteration. 1000 @ 50 Hz or 2000 @ 30 Hz seems to produce good results.
-      vx_std: 1.8
-      vy_std: 1.8
-      wz_std: 0.8
-      vx_max: 2.0 # prediction horizon x vx_max = 3.0 m -->local costmap dim should larger than 3.0 x 2 = 6m
-      vx_min: -2.0 # Maximum reverse velocity (m/s).
-      vy_max: 2.0
-      wz_max: 1.0
-      iteration_count: 1 # Recommended to remain as 1 and instead prefer larger batch sizes.
-      prune_distance: 4.0 # proportion to your maximum velocity and prediction horizon.
-      transform_tolerance: 0.1 # Time tolerance for data transformations with TF (s).
-      temperature: 0.2 # 0 mean use control with best cost, huge value will lead to just taking mean of all trajectories without cost consideration.
-      gamma: 0.07 # A trade-off between smoothness (high) and low energy (low). This is a complex parameter that likely won’t need to be changed from the default.
-      motion_model: "Omni"
-      visualize: false # set to true to visualize the trajectories, but it will slow down the computation by a lot
-      reset_period: 1.0 # Required time of inactivity to reset optimizer (only in Humble
-      regenerate_noises: false
-      retry_attempt_limit: 3 # Number of attempts to find feasible trajectory on failure for soft-resets before reporting total failure.
-      TrajectoryVisualizer:
-        trajectory_step: 5
-        time_step: 3
-      # AckermannConstraints:
-      #   min_turning_r: 0.2
-      critics: ["ObstaclesCritic", "GoalCritic", "PathAlignCritic", "PathFollowCritic", "TwirlingCritic"]
-      GoalCritic:
-        enabled: true
-        cost_power: 1
-        cost_weight: 5.0
-        threshold_to_consider: 0.3 # Minimal distance (m) between robot and goal above which goal distance cost considered. It is wise to start with this as being the same as your prediction horizon to have a clean hand-off with the path follower critic.
-        # i.e. When this critic is add to the cost function
-      PreferForwardCritic: # moving in the forward direction, rather than reversing.
-        enabled: false
-        cost_power: 1
-        cost_weight: 5.0
-        threshold_to_consider: 0.3 # Distance (m) between robot and goal to stop considering preferring forward and allow goal critics to take over.
-      ObstaclesCritic: # 如果容易撞到低矮的障碍物，检查地形分析是否正确然后再调整这个参数
-        enabled: true
-        cost_power: 1
-        repulsion_weight: 0.2 #! Higher radii should correspond to reduced repulsion_weight due to the penalty formation (e.g. inflation_radius - min_dist_to_obstacle). 
-        # This is separated from the critical term to allow for fine tuning of obstacle behaviors with path alignment for dynamic scenes without impacting actions which may directly lead to near-collisions. This is applied within the inflation_radius distance from obstacles.
-        critical_weight: 20.0
-        consider_footprint: false # turn on this can increase computation cost
-        collision_cost: 80.0
-        collision_margin_distance: 0.15 # 0.05 # Margin distance (m) from collision to apply severe penalty, similar to footprint inflation. Between 0.05-0.2 is reasonable. Note that it will highly influence the controller not to enter spaces more confined than this, so ensure this parameter is set lower than the narrowest you expect the robot to need to traverse through.
-        near_goal_distance: 0.1 # if the robot is within this distance of the goal, it will not be repelled by obstacles.
-        inflation_radius: 0.3 # Radius to inflate costmap around lethal obstacles. This should be the same as for your inflation layer (Humble only)
-        cost_scaling_factor: 4.0 # Exponential decay factor across inflation radius. This should be the same as for your inflation layer (Humble only)
-        inflation_layer_name: ["static_layer","intensity_voxel_layer", "inflation_layer"] # 
-      PathAlignCritic:
-        enabled: false
-        cost_power: 1
-        cost_weight: 20.0
-        max_path_occupancy_ratio: 0.001
-        trajectory_point_step: 3 #?
-        threshold_to_consider: 0.3 # 0.5 # Distance (m) between robot and goal to stop considering path alignment and allow goal critics to take over. So just keep it same as threshold_to_consider in GoalCritic.
-        offset_from_furthest: 2 #  A selection of this value to be ~30% of the maximum velocity distance projected is good 
-        # (e.g. if a planner produces points every 2.5cm, 60 can fit on the 1.5m local costmap radius. If the max speed is 0.5m/s with a 3s prediction time, 
-        # then 20 points represents 33% of the maximum speed projected over the prediction horizon onto the path). When in doubt, 
-        # prediction_horizon_s * max_speed / path_resolution / 3.0 is a good baseline. = 3 * 0.8 / 0.1 /3.0
-        use_path_orientations: false
-      PathFollowCritic: #? incentivizes making progress along the path, what is the diff between this and PathAlignCritic?
-        enabled: true
-        cost_power: 1
-        cost_weight: 5.0
-        offset_from_furthest: 10 # Number of path points after furthest one any trajectory achieves to drive path tracking relative to.
-        threshold_to_consider: 0.3 # That is to say, path following will be considered until the robot is within this distance of the goal, at which point the goal critic will take over.
-      PathAngleCritic: # This critic penalizes trajectories at a high relative angle to the path. This helps the robot make sharp turns when necessary due to large accumulated angular errors.
-        enabled: true
-        cost_power: 1 
-        cost_weight: 2.0
-        offset_from_furthest: 4
-        threshold_to_consider: 0.3
-        max_angle_to_furthest: 1.0
-        mode: 0
-      TwirlingCritic:
-        enabled: false
-        twirling_cost_power: 1
-        twirling_cost_weight: 10.0
+    FollowPath:
+      plugin: "pb_omni_pid_pursuit_controller::OmniPidPursuitController"
+      translation_kp: 3.0
+      translation_ki: 0.1
+      translation_kd: 0.3
+      enable_rotation: false
+      rotation_kp: 3.0
+      rotation_ki: 0.1
+      rotation_kd: 0.3
+      transform_tolerance: 0.1
+      min_max_sum_error: 1.0
+      lookahead_dist: 2.0
+      use_velocity_scaled_lookahead_dist: true
+      lookahead_time: 1.0
+      min_lookahead_dist: 0.5
+      max_lookahead_dist: 1.0
+      use_interpolation: false
+      use_rotate_to_heading: false
+      use_rotate_to_heading_treshold: 0.1
+      min_approach_linear_velocity: 0.5
+      approach_velocity_scaling_dist: 1.0
+      v_linear_min: -2.5
+      v_linear_max: 2.5
+      v_angular_min: -3.0
+      v_angular_max: 3.0
+      curvature_min: 0.4                                # 低曲率阈值，低于此值不减速。
+      curvature_max: 0.7                                # 高曲率阈值，高于此值大幅减速。
+      reduction_ratio_at_high_curvature: 0.5            # 高曲率时的速度降低比例。 0.5 (即减速 50%)
+      curvature_forward_dist: 0.7                       # 前向距离，用于曲率计算
+      curvature_backward_dist: 0.3                      # 后向距离，用于曲率计算
+      max_velocity_scaling_factor_rate: 0.9             # 速度缩放因子的最大变化率
 
 
 
@@ -517,8 +461,8 @@ local_costmap:
         global_frame: odom
         robot_base_frame: gimbal_yaw_fake
         rolling_window: true
-        width: 10
-        height: 10
+        width: 16
+        height: 16
         resolution: 0.05
         robot_radius: 0.3
 
@@ -549,7 +493,7 @@ local_costmap:
           z_voxels: 16
           min_obstacle_height: -1.0
           max_obstacle_height: 2.5
-          min_obstacle_intensity: 0.1    # 过滤过低强度（坑洼）
+          min_obstacle_intensity: 0.15    # 过滤过低强度（坑洼）
           max_obstacle_intensity: 2.0    # 过滤过高强度
           observation_sources: terrain_map
           terrain_map:
@@ -608,7 +552,7 @@ global_costmap:
       publish_frequency: 2.0
       global_frame: map
       robot_base_frame: gimbal_yaw_fake
-      robot_radius: 0.2
+      robot_radius: 0.3
       resolution: 0.05
       track_unknown_space: true
       plugins: ["static_layer", "intensity_voxel_layer", "inflation_layer"]
@@ -673,7 +617,7 @@ planner_server:
       plugin: "nav2_theta_star_planner/ThetaStarPlanner" # In Iron and older versions, "/" was used instead of "::"
       how_many_corners: 8
       w_euc_cost: 1.0
-      w_traversal_cost: 10.0
+      w_traversal_cost: 5.0
       w_heuristic_cost: 1.0
 
 smoother_server:
@@ -714,7 +658,7 @@ behavior_server:
     min_rotational_vel: 0.4
     rotational_acc_lim: 3.2
     # params for pb_nav2_behaviors/BackUpFreeSpace
-    service_name: "global_costmap/get_costmap"
+    service_name: "local_costmap/get_costmap"
     max_radius: 2.0
     visualize: false
 

@@ -74,11 +74,6 @@ ament_auto_add_library(get_robot_location SHARED
 )
 add_target_dependencies(get_robot_location)
 
-ament_auto_add_library(back_up SHARED
-  plugins/action/back_up.cpp
-)
-add_target_dependencies(back_up)
-
 ament_auto_add_library(move_around SHARED
   plugins/action/move_around.cpp
 )
@@ -182,11 +177,6 @@ add_target_dependencies(cancel_navigation)
 ament_auto_add_library(sub_cmd_vel SHARED
   plugins/action/sub_cmd_vel.cpp)
 add_target_dependencies(sub_cmd_vel)
-
-# Clear Costmap Action Node
-ament_auto_add_library(clear_costmap SHARED
-  plugins/action/clear_costmap.cpp)
-add_target_dependencies(clear_costmap)
 
 # Map Processor Node (independent ROS2 node)
 ament_auto_add_executable(map_processor_node

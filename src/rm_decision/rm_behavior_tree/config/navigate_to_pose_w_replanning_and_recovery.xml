@@ -1,41 +1,32 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<root BTCPP_format="3"
-      main_tree_to_execute="MainTree">
+<root BTCPP_format="3" main_tree_to_execute="MainTree">
   <BehaviorTree ID="MainTree">
-    <RecoveryNode name="NavigateRecovery"
-                  number_of_retries="10">
-      <PipelineSequence name="NavigateWithReplanning">
+    <Control ID="RecoveryNode" number_of_retries="2" name="MainNavigateRecovery">
+      
+      <PipelineSequence name="NavigationBranch">
         <RateController hz="3.0">
-          <RecoveryNode name="ComputePathToPose"
-                        number_of_retries="1">
-            <ComputePathToPose goal="{goal}"
-                               path="{path}"
-                               planner_id="GridBased"/>
-            <ClearEntireCostmap name="ClearGlobalCostmap-Context"
-                                service_name="global_costmap/clear_entirely_global_costmap"/>
-          </RecoveryNode>
+          <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
         </RateController>
-        <RecoveryNode name="FollowPath"
-                      number_of_retries="10">
-          <FollowPath path="{path}"
-                      controller_id="FollowPath"/>
-          <ClearEntireCostmap name="ClearLocalCostmap-Context"
-                              service_name="local_costmap/clear_entirely_local_costmap"/>
-        </RecoveryNode>
+        <Action ID="FollowPath" path="{path}" controller_id="FollowPath"/>
       </PipelineSequence>
-      <ReactiveFallback name="RecoveryFallback">
-        <GoalUpdated/>
-        <RoundRobin name="RecoveryActions">
-          <Sequence name="ClearingActions">
-            <ClearEntireCostmap name="ClearLocalCostmap-Subtree"
-                                service_name="local_costmap/clear_entirely_local_costmap"/>
-            <ClearEntireCostmap name="ClearGlobalCostmap-Subtree"
-                                service_name="global_costmap/clear_entirely_global_costmap"/>
+
+      <Control ID="ReactiveFallback" name="RecoveryActions">
+        <Condition ID="GoalUpdated"/>
+        
+        <Sequence name="ClearCostmapLogic">
+           <Action ID="ClearEntireCostmap" name="ClearLocal" service_name="local_costmap/clear_entirely_local_costmap"/>
+           <Action ID="ClearEntireCostmap" name="ClearGlobal" service_name="global_costmap/clear_entirely_global_costmap"/>
+           </Sequence>
+
+        <Sequence name="SmartBackUpLogic">
+          <Action ID="BackUp" backup_dist="0.8" backup_speed="1.0" name="BackToOpenArea"/>
+          <Action ID="ClearEntireCostmap" service_name="local_costmap/clear_entirely_local_costmap"/>
+        </Sequence>
+
+        <Sequence name="SkipGoal">
+          <Action ID="AlwaysSuccess"/> 
           </Sequence>
-          <BackUp backup_dist="1.0"
-                  backup_speed="1.0"/>
-        </RoundRobin>
-      </ReactiveFallback>
-    </RecoveryNode>
+      </Control>
+
+    </Control>
   </BehaviorTree>
 </root>

@@ -78,7 +78,6 @@ int main(int argc, char ** argv)
         "is_outpost_ok",
         "get_current_location",
         "move_around",
-        "back_up",
         "print_message",
         "bag_recorder",
     };
